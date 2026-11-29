@@ -338,8 +338,8 @@ QVariantMap GpuCanvas::fillCenter() const {
 }
 
 QVariantList GpuCanvas::handlesOverlay() const {
-    static const char* const kKinds[] = {"line",   "closed", "dots",  "selected",
-                                         "handle", "active", "ghost", "stop"};
+    static const char* const kKinds[] = {"line",   "closed", "dots", "selected", "handle",
+                                         "active", "ghost",  "stop", "guide",    "guidehover"};
     constexpr int kMaxDots = 8000;
     QVariantList out;
     if (!digitize_ || !digitize_->capturesMouse()) {
@@ -1262,6 +1262,8 @@ void GpuCanvas::hoverMoveEvent(QHoverEvent* event) {
     if (digitize_ && digitize_->capturesMouse()) {
         setHover(std::nullopt);
         setCursor(Qt::CrossCursor);
+        const auto p = camera_.screenToWorld({event->position().x(), event->position().y()});
+        digitize_->hover(p.x, p.y, camera_.scale());
         return;
     }
     if (tools_ && tools_->capturesMouse()) {
